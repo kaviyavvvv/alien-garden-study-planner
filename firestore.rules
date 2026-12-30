@@ -1,0 +1,230 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerifiedOwner(userId) {
+      return isEmailVerified() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTreeGrowth(tg) {
+      return tg is map
+        && tg.keys().hasAll(['xp', 'stage', 'completedCount', 'lastCompletedDate'])
+        && tg.keys().hasOnly(['xp', 'stage', 'completedCount', 'lastCompletedDate'])
+        && tg.xp is number && tg.xp >= 0 && tg.xp <= 1000000
+        && tg.stage is int && tg.stage >= 0 && tg.stage <= 6
+        && tg.completedCount is int && tg.completedCount >= 0 && tg.completedCount <= 100000
+        && tg.lastCompletedDate is string && tg.lastCompletedDate.size() <= 10;
+    }
+
+    function isValidAcademic(ac) {
+      return ac is map
+        && ac.keys().hasAll(['degree', 'specialisation', 'year'])
+        && ac.keys().hasOnly(['degree', 'specialisation', 'year'])
+        && ac.degree is string && ac.degree.size() <= 80
+        && ac.specialisation is string && ac.specialisation.size() <= 100
+        && ac.year is string && ac.year.size() <= 40;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'languageCode', 'onboardingComplete',
+          'examDate', 'dailyHours', 'revisionDays', 'treeGrowth',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'languageCode', 'onboardingComplete',
+          'examDate', 'dailyHours', 'revisionDays', 'treeGrowth',
+          'academic', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.languageCode is string && data.languageCode.size() >= 1 && data.languageCode.size() <= 64
+        && data.onboardingComplete is bool
+        && isValidDateStr(data.examDate)
+        && data.dailyHours is number && data.dailyHours >= 0.5 && data.dailyHours <= 16
+        && data.revisionDays is int && data.revisionDays >= 0 && data.revisionDays <= 30
+        && isValidTreeGrowth(data.treeGrowth)
+        && (!('academic' in data) || isValidAcademic(data.academic))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateInfo(data, userId) {
+      return data.keys().hasAll(['ownerId', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'email', 'createdAt', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyPlan(data, userId) {
+      return data.keys().hasAll(['ownerId', 'subjects', 'days', 'topicRatings', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'subjects', 'days', 'topicRatings', 'lastReplan', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.subjects is list && data.subjects.size() <= 40
+        && (data.subjects.size() == 0 || data.subjects[0] is map)
+        && data.days is list && data.days.size() <= 180
+        && (data.days.size() == 0 || data.days[0] is map)
+        && data.topicRatings is map && data.topicRatings.keys().size() <= 250
+        && (!('lastReplan' in data) || data.lastReplan == null || data.lastReplan is map)
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTipCache(data, userId) {
+      return data.keys().hasAll(['ownerId', 'languageCode', 'tips', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'languageCode', 'tips', 'updatedAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && data.languageCode is string && data.languageCode.size() >= 1 && data.languageCode.size() <= 64
+        && data.tips is map && data.tips.keys().size() <= 180
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChatMessage(data, userId) {
+      return data.keys().hasAll(['ownerId', 'role', 'content', 'languageCode', 'createdAt'])
+        && data.keys().hasOnly(['ownerId', 'role', 'content', 'languageCode', 'createdAt'])
+        && data.ownerId is string && data.ownerId == userId && data.ownerId == request.auth.uid
+        && (data.role == 'user' || data.role == 'assistant')
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 4000
+        && data.languageCode is string && data.languageCode.size() >= 1 && data.languageCode.size() <= 64
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isVerifiedOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'languageCode', 'onboardingComplete',
+            'examDate', 'dailyHours', 'revisionDays', 'academic', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['treeGrowth', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'languageCode', 'onboardingComplete',
+            'examDate', 'dailyHours', 'revisionDays', 'academic', 'treeGrowth', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(userId) && isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'info' && isVerifiedOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && docId == 'info'
+          && isVerifiedOwner(userId)
+          && isValidPrivateInfo(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && docId == 'info'
+          && isVerifiedOwner(userId)
+          && isValidPrivateInfo(incoming(), userId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+        allow delete: if isValidId(userId) && docId == 'info' && isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      match /plans/{planId} {
+        allow get: if isValidId(userId) && planId == 'current' && isVerifiedOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && planId == 'current'
+          && isVerifiedOwner(userId)
+          && isValidStudyPlan(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && planId == 'current'
+          && isVerifiedOwner(userId)
+          && isValidStudyPlan(incoming(), userId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['subjects', 'days', 'lastReplan', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['days', 'lastReplan', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['topicRatings', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['subjects', 'days', 'topicRatings', 'lastReplan', 'updatedAt'])
+          );
+        allow delete: if isValidId(userId) && planId == 'current' && isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      match /tipCache/{langKey} {
+        allow get: if isValidId(userId) && isValidId(langKey) && isVerifiedOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(langKey)
+          && isVerifiedOwner(userId)
+          && isValidTipCache(incoming(), userId)
+          && incoming().updatedAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(langKey)
+          && isVerifiedOwner(userId)
+          && isValidTipCache(incoming(), userId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().languageCode == existing().languageCode
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['tips', 'updatedAt']);
+        allow delete: if isValidId(userId) && isValidId(langKey) && isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+
+      match /chatMessages/{messageId} {
+        allow get: if isValidId(userId) && isValidId(messageId) && isVerifiedOwner(userId) && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId)
+          && isValidId(messageId)
+          && isVerifiedOwner(userId)
+          && isValidChatMessage(incoming(), userId)
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(userId));
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(messageId) && isVerifiedOwner(userId) && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}

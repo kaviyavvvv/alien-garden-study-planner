@@ -1,0 +1,235 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user study profile, preferences, onboarding state, and study tree growth.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Display name entered by the learner."
+        },
+        "languageCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Active language code or custom:<language> identifier."
+        },
+        "onboardingComplete": {
+          "type": "boolean",
+          "description": "Whether the step-by-step onboarding wizard has been completed."
+        },
+        "examDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Local YYYY-MM-DD target exam date."
+        },
+        "dailyHours": {
+          "type": "number",
+          "description": "Daily study hours budget (between 0.5 and 16)."
+        },
+        "revisionDays": {
+          "type": "number",
+          "description": "Number of final days reserved for revision (0 to 30)."
+        },
+        "treeGrowth": {
+          "type": "object",
+          "description": "Persisted study growth tree progress map (xp, stage, completedCount, lastCompletedDate)."
+        },
+        "academic": {
+          "type": "object",
+          "description": "Student degree, specialisation, and year used to calibrate Gemini explanations and examples."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "languageCode",
+        "onboardingComplete",
+        "examDate",
+        "dailyHours",
+        "revisionDays",
+        "treeGrowth",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing the authenticated user's email address.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Verified email address from Google sign-in."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["ownerId", "email", "createdAt", "updatedAt"]
+    },
+    "StudyPlanDoc": {
+      "title": "StudyPlanDoc",
+      "description": "User's subjects, day-by-day timetable, topic ratings, and latest replan summary.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "subjects": {
+          "type": "array",
+          "description": "Bounded list of subjects and nested topics (max 40 subjects)."
+        },
+        "days": {
+          "type": "array",
+          "description": "Bounded list of day plans for the active timetable (max 180 days)."
+        },
+        "topicRatings": {
+          "type": "object",
+          "description": "Map of topicId to confidence rating and Gemini feedback."
+        },
+        "lastReplan": {
+          "type": "object",
+          "description": "Most recent replan report object or null."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last save."
+        }
+      },
+      "required": ["ownerId", "subjects", "days", "topicRatings", "updatedAt"]
+    },
+    "TipCacheDoc": {
+      "title": "TipCacheDoc",
+      "description": "Cached daily Gemini study tips for a specific language.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "languageCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Language code matching the tips."
+        },
+        "tips": {
+          "type": "object",
+          "description": "Map of YYYY-MM-DD date string to short Gemini study tip."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last tip save."
+        }
+      },
+      "required": ["ownerId", "languageCode", "tips", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Single message inside the user's private alien study companion chat history.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owning user."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"],
+          "description": "Speaker role in the conversation."
+        },
+        "content": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000,
+          "description": "Message text."
+        },
+        "languageCode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "description": "Language active when this message was sent."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the message was created."
+        }
+      },
+      "required": ["ownerId", "role", "content", "languageCode", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user study profile, settings, and growth tree progress."
+    },
+    "/users/{userId}/private/info": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII document holding the user's email address."
+    },
+    "/users/{userId}/plans/current": {
+      "schema": { "$ref": "#/entities/StudyPlanDoc" },
+      "description": "User's subjects, timetable days, topic ratings, and last replan report."
+    },
+    "/users/{userId}/tipCache/{langKey}": {
+      "schema": { "$ref": "#/entities/TipCacheDoc" },
+      "description": "Cached daily Gemini study tips keyed by sanitized language identifier."
+    },
+    "/users/{userId}/chatMessages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Individual messages between the user and the alien study companion."
+    }
+  }
+}

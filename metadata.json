@@ -1,0 +1,6 @@
+{
+  "name": "Study Planner",
+  "description": "A multilingual exam study planner that builds weighted day-by-day timetables, reserves revision days, replans missed work without overloading your schedule, and delivers daily Gemini study tips in any language.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

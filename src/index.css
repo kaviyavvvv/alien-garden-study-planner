@@ -1,0 +1,483 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Telugu", "Noto Sans Kannada", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Oriya", "Noto Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+    background-color: #fff6de;
+  }
+
+  body {
+    overflow-x: hidden;
+    color: #163020;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+}
+
+/* Sunrise Sky Background shared across every page */
+.ag-sunrise-bg {
+  background:
+    radial-gradient(circle at 82% 10%, rgba(254, 240, 138, 0.72) 0%, rgba(254, 240, 138, 0) 42%),
+    radial-gradient(circle at 12% 18%, rgba(253, 219, 168, 0.55) 0%, rgba(253, 219, 168, 0) 46%),
+    linear-gradient(
+      180deg,
+      #d8eef8 0%,
+      #eef6f0 24%,
+      #fff7df 56%,
+      #fdecc8 80%,
+      #e6f5de 100%
+    );
+  background-attachment: fixed;
+}
+
+/* Soft rounded sunlit card helper */
+.ag-card {
+  position: relative;
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(251, 191, 36, 0.34);
+  border-radius: 1.5rem;
+  box-shadow: 0 10px 30px -18px rgba(22, 65, 36, 0.2);
+}
+
+/* Smooth ambient sunlit cursor spotlight (hidden on touch/reduced-motion) */
+.ag-cursor-spotlight {
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 420ms ease;
+  background: radial-gradient(
+    360px circle at var(--cursor-x, 50vw) var(--cursor-y, 35vh),
+    rgba(254, 240, 138, 0.32) 0%,
+    rgba(134, 239, 172, 0.16) 40%,
+    rgba(254, 240, 138, 0) 75%
+  );
+}
+
+html.ag-cursor-active .ag-cursor-spotlight {
+  opacity: 1;
+}
+
+/* Fruit ripening pop keyframe */
+@keyframes ag-fruit-ripen {
+  0% {
+    opacity: 0;
+    transform: scale(0.1) translateY(-4px);
+  }
+  62% {
+    opacity: 1;
+    transform: scale(1.22) translateY(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.ag-animate-fruit {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: ag-fruit-ripen 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Subtle idle float for full-bloom fruits */
+@keyframes ag-fruit-sway {
+  0%, 100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+.ag-fruit-sway {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: ag-fruit-sway 4.4s ease-in-out infinite;
+}
+
+/* Smooth page enter transition */
+@keyframes ag-page-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ag-page-enter {
+  animation: ag-page-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Gentle tactile button animation */
+.ag-btn {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    color 180ms ease;
+}
+
+.ag-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+.ag-btn:active:not(:disabled) {
+  transform: scale(0.97) translateY(0);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* =========================================================
+   Knowledge Tree ~4-Second Choreographed Growth Sequence
+   Stage 1 (0.00s–0.85s): Glowing water drop falls to roots
+   Stage 2 (0.75s–1.45s): Roots light up with warm ripple
+   Stage 3 (1.20s–2.10s): Trunk rises and thickens
+   Stage 4 (1.85s–2.65s): New branch stretches outward
+   Stage 5 (2.35s–3.35s): Leaves pop open one by one
+   Stage 6 (3.20s–4.10s): Sparkles burst + "Topic complete!" banner
+   Full Forest (100% Clear): Flowers bloom + birds fly across sky
+   ========================================================= */
+
+@keyframes ag-drop-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-165px) scale(0.7);
+  }
+  18% {
+    opacity: 1;
+    transform: translateY(-142px) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translateY(16px) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(34px) scale(0.35);
+  }
+}
+
+@keyframes ag-root-ripple {
+  0% {
+    opacity: 0;
+    transform: scale(0.28);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.15);
+  }
+}
+
+@keyframes ag-roots-glow {
+  0% {
+    opacity: 0;
+    stroke-width: 5;
+  }
+  35% {
+    opacity: 1;
+    stroke-width: 8.5;
+  }
+  75% {
+    opacity: 0.85;
+    stroke-width: 7;
+  }
+  100% {
+    opacity: 0;
+    stroke-width: 5;
+  }
+}
+
+@keyframes ag-trunk-rise {
+  0% {
+    transform: scaleY(0.72) scaleX(0.78);
+    opacity: 0.85;
+  }
+  65% {
+    transform: scaleY(1.04) scaleX(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1) scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ag-trunk-glow {
+  0% {
+    opacity: 0;
+    transform: translateY(56px) scaleY(0.18);
+  }
+  35% {
+    opacity: 0.95;
+  }
+  75% {
+    opacity: 0.88;
+    transform: translateY(-40px) scaleY(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-64px) scaleY(1.1);
+  }
+}
+
+@keyframes ag-branch-stretch {
+  0% {
+    stroke-dashoffset: 220;
+    opacity: 0.35;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes ag-leaf-pop {
+  0% {
+    transform: scale(0.12) rotate(-18deg);
+    opacity: 0;
+  }
+  58% {
+    transform: scale(1.32) rotate(8deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes ag-sparkle-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.15) rotate(0deg);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1.25) rotate(35deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.4) translateY(-18px) rotate(85deg);
+  }
+}
+
+@keyframes ag-complete-banner {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ag-flower-bloom {
+  0% {
+    opacity: 0;
+    transform: scale(0.1) rotate(-20deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.18) rotate(8deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes ag-bird-fly {
+  0% {
+    transform: translateX(-55px) translateY(0px);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.92;
+  }
+  30% {
+    transform: translateX(115px) translateY(-9px);
+  }
+  55% {
+    transform: translateX(275px) translateY(4px);
+  }
+  80% {
+    transform: translateX(410px) translateY(-10px);
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateX(475px) translateY(-2px);
+    opacity: 0;
+  }
+}
+
+@keyframes ag-wing-flap {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.45);
+  }
+}
+
+@keyframes ag-sun-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.42;
+  }
+  50% {
+    transform: scale(1.07);
+    opacity: 0.6;
+  }
+}
+
+@keyframes ag-wilt-sway {
+  0%, 100% {
+    transform: rotate(22deg) translateY(2px);
+  }
+  50% {
+    transform: rotate(28deg) translateY(4px);
+  }
+}
+
+.ag-animate-drop {
+  animation: ag-drop-fall 0.85s cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+.ag-animate-ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ag-root-ripple 0.72s ease-out 0.74s both;
+}
+
+.ag-animate-roots-glow {
+  animation: ag-roots-glow 0.8s ease-in-out 0.72s both;
+}
+
+.ag-animate-trunk-rise {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ag-trunk-rise 0.92s cubic-bezier(0.16, 1, 0.3, 1) 1.18s both;
+}
+
+.ag-animate-trunk-glow {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ag-trunk-glow 0.95s ease-in-out 1.15s both;
+}
+
+.ag-animate-branch-stretch {
+  stroke-dasharray: 220;
+  stroke-dashoffset: 220;
+  animation: ag-branch-stretch 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.85s forwards;
+}
+
+.ag-animate-leaf-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ag-leaf-pop 0.56s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ag-animate-sparkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ag-sparkle-pop 0.85s ease-out both;
+}
+
+.ag-animate-banner {
+  animation: ag-complete-banner 0.55s cubic-bezier(0.16, 1, 0.3, 1) 3.15s both;
+}
+
+.ag-animate-banner-instant {
+  animation: none;
+  opacity: 1;
+  transform: none;
+}
+
+.ag-animate-flower {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ag-flower-bloom 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ag-animate-bird-1 {
+  animation: ag-bird-fly 10.5s linear infinite;
+}
+
+.ag-animate-bird-2 {
+  animation: ag-bird-fly 13s linear 3.2s infinite;
+}
+
+.ag-animate-bird-3 {
+  animation: ag-bird-fly 11.5s linear 6.4s infinite;
+}
+
+.ag-animate-wing {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ag-wing-flap 0.55s ease-in-out infinite;
+}
+
+.ag-animate-sun {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ag-sun-pulse 5.2s ease-in-out infinite;
+}
+
+.ag-leaf-wilt {
+  transform-box: fill-box;
+  transform-origin: center top;
+  animation: ag-wilt-sway 3.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .ag-sunrise-bg {
+    background-attachment: scroll;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
